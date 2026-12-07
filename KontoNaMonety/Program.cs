@@ -6,6 +6,7 @@
         {
             // Tworzenie konta
             KontoBankowe kontoBankowe = new KontoBankowe();
+            KontoBankowe kontoBankowe2 = new KontoBankowe();
 
             // Tworzenie automatu do wpłat
             Automat automat = new Automat();
@@ -38,7 +39,10 @@
 
             bankomat.Wyplac(kontoBankowe, 0.7m);
 
-            bankomat.PokazMonety();
+            kontoBankowe.StanKonta();
+            kontoBankowe.SumaWplat();
+            Console.WriteLine($"Maksamalna suma wplaty: {kontoBankowe.MaksumalnaSumaWplaty()}");
+            Console.WriteLine($"Maksamalna suma wplaty: {kontoBankowe2.MaksumalnaSumaWplaty()}");
         }
     }
 }

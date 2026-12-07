@@ -79,5 +79,32 @@ namespace KontoNaMonety
 
             return numer;
         }
+
+        public void SumaWplat()
+        {
+            Console.WriteLine($"Laczna suma wplat: {_historiaWplat.Count()}");
+        }
+
+        public decimal MaksumalnaSumaWplaty()
+        {
+            if (_historiaWplat.Count > 0)
+            {
+                decimal maksymalnaSuma = _historiaWplat[0];
+
+                for (int i = 0; i < _historiaWplat.Count; i++)
+                {
+                    if (maksymalnaSuma < _historiaWplat[i])
+                    {
+                        maksymalnaSuma = _historiaWplat[i];
+                    }
+                }
+
+                return maksymalnaSuma;
+            }
+            else
+            {
+                return 0;
+            }
+        }
     }
 }
