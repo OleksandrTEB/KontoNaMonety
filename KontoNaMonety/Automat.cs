@@ -2,64 +2,40 @@
 
 namespace KontoNaMonety
 {
-    internal class Automat
+    internal abstract class Automat
     {
-        private List<Moneta> _pojemnik;
-        private PojemnikNaMonety _tworzeniePojemnika;
-        private KoloryKonsoli kolory;
+        protected abstract string Nazwa { get; }
+        protected List<Moneta> _pojemnik;
+        protected KoloryKonsoli Kolory;
 
-        public Automat()
+        protected Automat(int _iloscKazdegoNominaluWPojemniku)
         {
-            _tworzeniePojemnika = new PojemnikNaMonety();
+            _pojemnik = new List<Moneta>();
 
-            _pojemnik = _tworzeniePojemnika.NowyPojemnik(50);
+            _pojemnik.Add(new Moneta(5, _iloscKazdegoNominaluWPojemniku));
+            _pojemnik.Add(new Moneta(2, _iloscKazdegoNominaluWPojemniku));
+            _pojemnik.Add(new Moneta(1, _iloscKazdegoNominaluWPojemniku));
+            _pojemnik.Add(new Moneta(0.5m, _iloscKazdegoNominaluWPojemniku));
+            _pojemnik.Add(new Moneta(0.2m, _iloscKazdegoNominaluWPojemniku));
+            _pojemnik.Add(new Moneta(0.1m, _iloscKazdegoNominaluWPojemniku));
 
-            kolory = new KoloryKonsoli();
+            Kolory = new KoloryKonsoli();
         }
 
-        // Stwórz metodę WrzucMonete
-        public void WrzucMonete(KontoBankowe konto, string moneta)
+        protected bool ParsowanieMonety(string moneta, out decimal wartoscMonety)
         {
-            if (!ParsowanieMonety(moneta, out decimal wartoscMonety))
+            moneta = moneta.Replace(",", ".");
+
+            if (decimal.TryParse(moneta, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out wartoscMonety))
             {
-                return;
+                return true;
             }
 
-            if (CzyJestTakaMoneta(wartoscMonety))
-            {
-                konto.Wplac(wartoscMonety);
-            }
+            kolory.Konsola("Nieudany odczyt monety.", ConsoleColor.DarkRed);
+            return false;
         }
 
-        public void WrzucMonety(KontoBankowe konto, string monety)
-        {
-            string[] tablicaMonet = monety.Split(' ');
-
-            int pryjento = 0, zwrucono = 0;
-
-            foreach (string moneta in tablicaMonet)
-            {
-                if (!ParsowanieMonety(moneta, out decimal wartoscMonety))
-                {
-                    zwrucono++;
-                    continue;
-                }
-
-                if (CzyJestTakaMoneta(wartoscMonety))
-                {
-                    konto.Wplac(wartoscMonety);
-                    pryjento++;
-                }
-                else
-                {
-                    zwrucono++;
-                }
-            }
-
-            kolory.Konsola($"Pryzjento: {pryjento}, Zwrucono: {zwrucono}\n", ConsoleColor.Magenta);
-        }
-
-        public bool CzyJestTakaMoneta(decimal moneta)
+        protected bool CzyJestTakaMoneta(decimal moneta)
         {
             foreach (Moneta objektMonety in _pojemnik)
             {
@@ -82,26 +58,6 @@ namespace KontoNaMonety
 
             kolory.Konsola("Monety o takim nominale nie istnieje!", ConsoleColor.DarkRed);
             return false;
-        }
-
-        public bool ParsowanieMonety(string moneta, out decimal wartoscMonety)
-        {
-            moneta = moneta.Replace(",", ".");
-
-            if (decimal.TryParse(moneta, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out wartoscMonety))
-            {
-                return true;
-            }
-
-            kolory.Konsola("Nieudany odczyt monety.", ConsoleColor.DarkRed);
-            return false;
-        }
-
-        public void PokazMonety()
-        {
-            kolory.Konsola("\nMonety w automacie:", ConsoleColor.DarkBlue);
-
-            Moneta.PokazMonetyWpojemniku(_pojemnik);
         }
     }
 }
