@@ -6,7 +6,7 @@ namespace KontoNaMonety
     {
         protected abstract string Nazwa { get; }
         protected List<Moneta> _pojemnik;
-        protected KoloryKonsoli Kolory;
+        protected KoloryKonsoli _kolory;
 
         protected Automat(int _iloscKazdegoNominaluWPojemniku)
         {
@@ -19,7 +19,63 @@ namespace KontoNaMonety
             _pojemnik.Add(new Moneta(0.2m, _iloscKazdegoNominaluWPojemniku));
             _pojemnik.Add(new Moneta(0.1m, _iloscKazdegoNominaluWPojemniku));
 
-            Kolory = new KoloryKonsoli();
+            _kolory = new KoloryKonsoli();
+        }
+
+        public void Wyplac(KontoBankowe konto, decimal kwota)
+        {
+            if (konto.Wyplac(kwota))
+            {
+                if (CzyDaSieWyplacic(kwota))
+                {
+                    decimal pierwszaKwota = kwota;
+
+                    foreach (Moneta moneta in _pojemnik)
+                    {
+                        while (kwota >= moneta.WartoscMonety && moneta.Ilosc > 0)
+                        {
+                            kwota -= moneta.WartoscMonety;
+                            moneta.Ilosc--;
+                        }
+                    }
+
+                    _kolory.Konsola($"Wyplacono: {pierwszaKwota} zl", ConsoleColor.Green);
+                }
+            }
+            else
+            {
+                _kolory.Konsola("Nieudana wypłata, niewystarcza środków na koncie!", ConsoleColor.DarkRed);
+            }
+        }
+
+        public bool CzyDaSieWyplacic(decimal kwota)
+        {
+            List<Moneta> pojemnikDoLiczenia = new List<Moneta>();
+
+            foreach (Moneta m in _pojemnik)
+            {
+                pojemnikDoLiczenia.Add(new Moneta(m));
+            }
+
+            foreach (Moneta moneta in pojemnikDoLiczenia)
+            {
+                if (moneta.Ilosc > 0)
+                {
+                    while (kwota >= moneta.WartoscMonety && moneta.Ilosc > 0)
+                    {
+                        kwota -= moneta.WartoscMonety;
+                        moneta.Ilosc--;
+                    }
+                }
+            }
+
+            if (kwota > 0)
+            {
+                _kolory.Konsola("Niewystarcza srodkuw w bankomacie!", ConsoleColor.DarkRed);
+                return false;
+            }
+
+            return true;
         }
 
         protected bool ParsowanieMonety(string moneta, out decimal wartoscMonety)
@@ -31,7 +87,7 @@ namespace KontoNaMonety
                 return true;
             }
 
-            kolory.Konsola("Nieudany odczyt monety.", ConsoleColor.DarkRed);
+            _kolory.Konsola("Nieudany odczyt monety.", ConsoleColor.DarkRed);
             return false;
         }
 
@@ -43,21 +99,28 @@ namespace KontoNaMonety
                 {
                     if ((objektMonety.Ilosc + 1) > objektMonety.MaxIlosc)
                     {
-                        kolory.Konsola($"Moneta o nominale: {objektMonety.WartoscMonety} zł nie zmiania stanu konta.", ConsoleColor.Red);
-                        kolory.Konsola($"Zwrucono monete o nominale: {objektMonety.WartoscMonety} zł", ConsoleColor.Red);
+                        _kolory.Konsola($"Moneta o nominale: {objektMonety.WartoscMonety} zł nie zmiania stanu konta.", ConsoleColor.Red);
+                        _kolory.Konsola($"Zwrucono monete o nominale: {objektMonety.WartoscMonety} zł", ConsoleColor.Red);
                         return false;
                     }
                     else
                     {
                         objektMonety.Ilosc++;
-                        kolory.Konsola($"Przyjęto monetę: {moneta} zł", ConsoleColor.Green);
+                        _kolory.Konsola($"Przyjęto monetę: {moneta} zł", ConsoleColor.Green);
                         return true;
                     }
                 }
             }
 
-            kolory.Konsola("Monety o takim nominale nie istnieje!", ConsoleColor.DarkRed);
+            _kolory.Konsola("Monety o takim nominale nie istnieje!", ConsoleColor.DarkRed);
             return false;
+        }
+
+        protected void PokazMonety(string nazwa)
+        {
+            _kolory.Konsola($"\nMonety w {nazwa}:", ConsoleColor.DarkBlue);
+
+            Moneta.PokazMonetyWpojemniku(_pojemnik);
         }
     }
 }
